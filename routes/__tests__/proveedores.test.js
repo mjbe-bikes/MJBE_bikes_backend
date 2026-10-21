@@ -482,6 +482,34 @@ test("GET / debe aplicar filtros de estado y tipo_documento_id", async () => {
     expect(parametros)
         .toEqual(["activo", "1"]);
 });
+
+// =========================================================
+// NUEVO TEST — cubre la rama FALSE de la línea 40
+// (filtro que NO está en columnasFiltrables → se ignora)
+// =========================================================
+test("GET / debe ignorar filtros no permitidos", async () => {
+    pool.query.mockResolvedValueOnce([[]]);
+
+    const res = await request(app)
+        .get("/proveedores?campo_que_no_existe=x");
+
+    expect(res.statusCode).toBe(200);
+
+    const queryEjecutada = pool.query.mock.calls[0][0];
+    const parametros = pool.query.mock.calls[0][1];
+
+    // El filtro desconocido NO debe aparecer en la consulta SQL
+    expect(queryEjecutada)
+        .not.toContain("campo_que_no_existe");
+
+    // Y como no hay otros filtros, no debe haber WHERE
+    expect(queryEjecutada)
+        .not.toContain("WHERE");
+
+    // No debe haberse enviado ningún parámetro
+    expect(parametros).toEqual([]);
+});
+
 test("PATCH /:id debe actualizar los campos enviados", async () => {
     // UPDATE exitoso
     pool.query.mockResolvedValueOnce([

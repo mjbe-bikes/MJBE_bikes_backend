@@ -31,8 +31,8 @@ const columnasFiltrables = [
 // =========================================================
 
 // Verifica que un valor sea texto.
-// También permite que sea opcional cuando allowEmpty = true.
-const validarTexto = (valor, nombreCampo, allowEmpty = true) => {
+// El llamador SIEMPRE pasa allowEmpty (true o false).
+const validarTexto = (valor, nombreCampo, allowEmpty) => {
     if (valor === undefined || valor === null) {
         if (allowEmpty) {
             return null;
@@ -57,7 +57,8 @@ const validarTexto = (valor, nombreCampo, allowEmpty = true) => {
 // Verifica que sea un entero positivo.
 // Ejemplo válido: 1, 25, 100
 // Ejemplo inválido: "25abc", 2.5, -1, "hola"
-const validarId = (valor, nombreCampo, requerido = false) => {
+// El llamador SIEMPRE pasa "requerido".
+const validarId = (valor, nombreCampo, requerido) => {
     if (valor === undefined || valor === null || valor === "") {
         if (requerido) {
             return `${nombreCampo} es requerido`;
@@ -84,12 +85,8 @@ const validarId = (valor, nombreCampo, requerido = false) => {
 
 // Verifica números enteros >= 0.
 // Se utiliza principalmente para cantidades.
-const validarCantidad = (valor, nombreCampo, requerido = false) => {
+const validarCantidad = (valor, nombreCampo) => {
     if (valor === undefined || valor === null || valor === "") {
-        if (requerido) {
-            return `${nombreCampo} es requerido`;
-        }
-
         return null;
     }
 
@@ -110,7 +107,8 @@ const validarCantidad = (valor, nombreCampo, requerido = false) => {
 
 // Verifica números decimales o enteros >= 0.
 // Se utiliza para valor_unitario.
-const validarPrecio = (valor, nombreCampo, requerido = false) => {
+// El llamador SIEMPRE pasa "requerido".
+const validarPrecio = (valor, nombreCampo, requerido) => {
     if (valor === undefined || valor === null || valor === "") {
         if (requerido) {
             return `${nombreCampo} es requerido`;
@@ -135,12 +133,8 @@ const validarPrecio = (valor, nombreCampo, requerido = false) => {
 };
 
 // Verifica el estado del producto.
-const validarEstado = (valor, requerido = false) => {
+const validarEstado = (valor) => {
     if (valor === undefined || valor === null || valor === "") {
-        if (requerido) {
-            return "estado es requerido";
-        }
-
         return null;
     }
 
@@ -166,9 +160,10 @@ const validarEstado = (valor, requerido = false) => {
 //
 // Esta función centraliza las validaciones para evitar
 // repetirlas en POST, PUT y PATCH.
+// El llamador SIEMPRE pasa "modo" ("create" o "update").
 //
 
-const validarProducto = (datos, modo = "create") => {
+const validarProducto = (datos, modo) => {
     const errores = [];
 
     // -----------------------------------------------------
@@ -241,8 +236,7 @@ const validarProducto = (datos, modo = "create") => {
 
     const errorCantidad = validarCantidad(
         datos.cant_producto,
-        "cant_producto",
-        false
+        "cant_producto"
     );
 
     if (errorCantidad) {
@@ -267,10 +261,7 @@ const validarProducto = (datos, modo = "create") => {
     // ESTADO
     // -----------------------------------------------------
 
-    const errorEstado = validarEstado(
-        datos.estado,
-        false
-    );
+    const errorEstado = validarEstado(datos.estado);
 
     if (errorEstado) {
         errores.push(errorEstado);
